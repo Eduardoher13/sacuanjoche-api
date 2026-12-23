@@ -20,7 +20,10 @@ export class ArregloFlorItemDto {
   @IsNumber()
   idFlor: number;
 
-  @ApiProperty({ description: 'Cantidad de flores', example: 12 })
+  @ApiProperty({
+    description: 'Cantidad de flores de este tipo; puede ser 1',
+    example: 1,
+  })
   @IsNumber()
   cantidad: number;
 }

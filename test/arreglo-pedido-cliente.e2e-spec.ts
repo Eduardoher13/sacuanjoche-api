@@ -143,6 +143,24 @@ describe('Endpoints de arreglos, pedidos y clientes (e2e aislado)', () => {
       expect(arregloServiceMock.create).toHaveBeenCalledWith(arregloPayload);
     });
 
+    it('POST /api/arreglos acepta una sola flor en la composición', async () => {
+      const body = {
+        ...arregloPayload,
+        flores: [{ idFlor: 1, cantidad: 1 }],
+      };
+
+      await request(app.getHttpServer())
+        .post('/api/arreglos')
+        .send(body)
+        .expect(201);
+
+      expect(arregloServiceMock.create).toHaveBeenCalledWith(
+        expect.objectContaining({
+          flores: [{ idFlor: 1, cantidad: 1 }],
+        }),
+      );
+    });
+
     it('POST /api/arreglos/batch crea arreglos en lote', async () => {
       const body = { arreglos: [arregloPayload] };
 
