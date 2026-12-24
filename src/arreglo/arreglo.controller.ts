@@ -25,6 +25,7 @@ import {
 } from '@nestjs/swagger';
 import { ArregloService } from './arreglo.service';
 import { CreateArregloDto } from './dto/create-arreglo.dto';
+import { CreateArregloEspecialDto } from './dto/create-arreglo-especial.dto';
 import { UpdateArregloDto } from './dto/update-arreglo.dto';
 import { Arreglo } from './entities/arreglo.entity';
 import { FindArreglosDto } from './dto/find-arreglos.dto';
@@ -56,6 +57,19 @@ export class ArregloController {
   })
   create(@Body() createArregloDto: CreateArregloDto) {
     return this.arregloService.create(createArregloDto);
+  }
+
+  @Post('especiales')
+  @Auth(ValidRoles.admin, ValidRoles.vendedor)
+  @ApiOperation({ summary: 'Crear un arreglo especial para pedidos internos' })
+  @ApiResponse({
+    status: 201,
+    description: 'Arreglo especial creado exitosamente',
+    type: Arreglo,
+  })
+  @ApiBadRequestResponse({ description: 'Datos de entrada inválidos' })
+  createEspecial(@Body() createArregloDto: CreateArregloEspecialDto) {
+    return this.arregloService.createEspecial(createArregloDto);
   }
 
   @Post('batch')
@@ -162,6 +176,18 @@ export class ArregloController {
   })
   findAll(@Query() filters: FindArreglosDto) {
     return this.arregloService.findAll(filters);
+  }
+
+  @Get('especiales')
+  @Auth(ValidRoles.admin, ValidRoles.vendedor)
+  @ApiOperation({ summary: 'Listar arreglos especiales para pedidos internos' })
+  @ApiResponse({
+    status: 200,
+    description: 'Lista de arreglos especiales',
+    type: [Arreglo],
+  })
+  findEspeciales(@Query() filters: FindArreglosDto) {
+    return this.arregloService.findAll(filters, true);
   }
 
   @Get('public')

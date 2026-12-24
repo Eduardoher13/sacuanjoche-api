@@ -45,6 +45,9 @@ export class Arreglo {
   })
   estado: ArregloEstado;
 
+  @Column({ name: 'es_especial', type: 'boolean', default: false })
+  esEspecial: boolean;
+
   @CreateDateColumn({ name: 'fecha_creacion', type: 'timestamp' })
   fechaCreacion: Date;
 

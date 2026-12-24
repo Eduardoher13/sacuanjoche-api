@@ -7,6 +7,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { EntityManager, Repository } from 'typeorm';
 import { Arreglo } from './entities/arreglo.entity';
 import { CreateArregloDto } from './dto/create-arreglo.dto';
+import { CreateArregloEspecialDto } from './dto/create-arreglo-especial.dto';
 import { UpdateArregloDto } from './dto/update-arreglo.dto';
 import { FormaArreglo } from 'src/forma-arreglo/entities/forma-arreglo.entity';
 import { findEntityOrFail } from 'src/common/helpers/find-entity.helper';
@@ -46,6 +47,18 @@ export class ArregloService {
   ) {}
 
   async create(createArregloDto: CreateArregloDto, manager?: EntityManager) {
+    return this.createArreglo(createArregloDto, manager, false);
+  }
+
+  async createEspecial(createArregloDto: CreateArregloEspecialDto) {
+    return this.createArreglo(createArregloDto, undefined, true);
+  }
+
+  private async createArreglo(
+    createArregloDto: CreateArregloDto,
+    manager: EntityManager | undefined,
+    esEspecial: boolean,
+  ) {
     try {
       const { idFormaArreglo, flores, accesorios, ...arregloData } =
         createArregloDto;
@@ -71,6 +84,7 @@ export class ArregloService {
       const newArreglo = arregloRepo.create({
         ...arregloData,
         formaArreglo,
+        esEspecial,
       });
 
       const savedArreglo = await arregloRepo.save(newArreglo);
@@ -115,7 +129,7 @@ export class ArregloService {
     }
   }
 
-  async findAll(filters: FindArreglosDto) {
+  async findAll(filters: FindArreglosDto, soloEspeciales = false) {
     const { limit = 10, offset = 0, q } = filters;
 
     const qb = this.arregloRepository
@@ -124,6 +138,10 @@ export class ArregloService {
       .leftJoinAndSelect('arreglo.media', 'media', 'media.activo = true');
 
     qb.distinct(true);
+
+    if (soloEspeciales) {
+      qb.andWhere('arreglo.esEspecial = :esEspecial', { esEspecial: true });
+    }
 
     qb.take(limit).skip(offset);
 
@@ -229,7 +247,8 @@ export class ArregloService {
       .createQueryBuilder('arreglo')
       .leftJoinAndSelect('arreglo.formaArreglo', 'formaArreglo')
       .leftJoinAndSelect('arreglo.media', 'media', 'media.activo = true')
-      .where('arreglo.estado = :estado', { estado: 'activo' });
+      .where('arreglo.estado = :estado', { estado: 'activo' })
+      .andWhere('arreglo.esEspecial = :esEspecial', { esEspecial: false });
 
     qb.distinct(true);
 
@@ -331,6 +350,9 @@ export class ArregloService {
           .select('MIN(arreglo.precioUnitario)', 'min')
           .addSelect('MAX(arreglo.precioUnitario)', 'max')
           .where('arreglo.estado = :estado', { estado: 'activo' })
+          .andWhere('arreglo.esEspecial = :esEspecial', {
+            esEspecial: false,
+          })
           .getRawOne(),
 
         // Flores disponibles en arreglos activos
@@ -339,6 +361,9 @@ export class ArregloService {
           .innerJoinAndSelect('af.flor', 'flor')
           .innerJoin('af.arreglo', 'arreglo')
           .where('arreglo.estado = :estado', { estado: 'activo' })
+          .andWhere('arreglo.esEspecial = :esEspecial', {
+            esEspecial: false,
+          })
           .andWhere('flor.estado = :florEstado', { florEstado: 'activo' })
           .getMany(),
       ]);

@@ -8,6 +8,7 @@ import {
   IsOptional,
   IsArray,
   ValidateNested,
+  IsUrl,
 } from 'class-validator';
 import { ArregloEstado } from '../../common/enums';
 import { AllowedCharacters } from '../../common/validators/allowed-characters.decorator';
@@ -70,6 +71,16 @@ export class CreateArregloDto {
   /* @NoRandomString() // Deshabilitado temporalmente para evitar falsos positivos en descripciones largas */
   /* @NoExcessiveRepetition(4) */
   descripcion?: string;
+
+  @ApiProperty({
+    description: 'URL asociada al arreglo',
+    example: 'https://example.com/arreglo.jpg',
+    required: false,
+    nullable: true,
+  })
+  @IsOptional()
+  @IsUrl({ require_tld: false })
+  url?: string | null;
 
   @ApiProperty({
     type: [ArregloFlorItemDto],
